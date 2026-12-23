@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>אופק | אתר אישי</title>
+<meta name="description" content="האתר האישי של אופק: פרויקטים, תחומי עניין וחיבור חי לשרת בענן.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23173b57'/%3E%3Cpath d='M7 21a9 9 0 0 1 18 0z' fill='%23ffb35c'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #142b3d;
+    --muted: #4c6271;
+    --sea: #173b57;
+    --sun: #ffb35c;
+    --bg: #f4f7f9;
+    --surface: #ffffff;
+    --line: #d3dde4;
+    --link: #0f5f91;
+    --error: #a32a1c;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, "Segoe UI", "Arial Hebrew", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 1.0625rem/1.7 "Segoe UI", "Arial Hebrew", system-ui, Arial, sans-serif;
+  }
+  .wrap { width: min(100% - 2.5rem, 64rem); margin-inline: auto; }
+  h1, h2, h3, p { margin: 0; }
+  h2 { font-size: clamp(1.6rem, 4vw, 2.1rem); line-height: 1.25; }
+  h3 { font-size: 1.2rem; line-height: 1.35; }
+  a { color: var(--link); }
+  :focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+
+  /* Header: the name means "horizon", so it sits on one */
+  header {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(#c5dfec, #fbe6cd 72%);
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem 1.5rem;
+    padding-block: 1.25rem;
+  }
+  nav a {
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+    padding-block: .35rem;
+  }
+  nav a:hover { text-decoration: underline; text-underline-offset: .3em; }
+  .sky { position: relative; padding-top: clamp(3rem, 9vw, 6.5rem); }
+  .sky::before {
+    content: "";
+    position: absolute;
+    left: 4%;
+    bottom: 0;
+    width: clamp(6.5rem, 29vw, 21rem);
+    aspect-ratio: 2 / 1;
+    border-radius: 100vw 100vw 0 0;
+    background: var(--sun);
+  }
+  h1 {
+    position: relative;
+    font-size: clamp(5rem, 19vw, 11rem);
+    font-weight: 700;
+    line-height: 1;
+    padding-bottom: .22em;
+  }
+  .sea { position: relative; background: var(--sea); color: #fff; }
+  .sea p {
+    max-width: 36rem;
+    padding-block: 1.5rem 2rem;
+    font-size: clamp(1.1rem, 2.6vw, 1.3rem);
+  }
+
+  section { padding-block: clamp(2.75rem, 7vw, 4.5rem); }
+  .about { display: grid; gap: 1rem; }
+  .about div { display: grid; gap: 1rem; max-width: 40rem; }
+  .cards { display: grid; gap: 1.25rem; margin-top: 1.5rem; }
+  .card {
+    display: grid;
+    align-content: start;
+    gap: .6rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1.5rem;
+  }
+  .card svg { width: 2.25rem; height: 2.25rem; color: var(--link); }
+  .card p { color: var(--muted); }
+
+  .cloud { background: var(--surface); border-top: 1px solid var(--line); }
+  .cloud .intro { max-width: 40rem; margin-top: .6rem; color: var(--muted); }
+  form { display: grid; gap: 1.1rem; margin-top: 1.75rem; }
+  .field { display: grid; gap: .35rem; min-width: 0; }
+  label { font-weight: 600; }
+  input, select {
+    width: 100%;
+    min-height: 3rem;
+    padding: .5rem .85rem;
+    border: 1px solid #8799a5;
+    border-radius: 9px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+  }
+  #url { direction: ltr; text-align: left; font-family: var(--mono); font-size: 1rem; }
+  .hint { color: var(--muted); font-size: .95rem; }
+  code { font-family: var(--mono); font-size: .92em; }
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .65rem;
+    min-height: 3.25rem;
+    padding: .6rem 1.75rem;
+    border: 0;
+    border-radius: 9px;
+    background: var(--sea);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button:hover { background: #0f2c43; }
+  button:disabled { cursor: progress; opacity: .8; }
+  button[aria-busy="true"]::before {
+    content: "";
+    width: 1.1rem;
+    height: 1.1rem;
+    border: 3px solid rgb(255 255 255 / .35);
+    border-top-color: var(--sun);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(1turn); } }
+
+  #status { margin-top: 1.25rem; min-height: 1.7em; font-weight: 600; }
+  #status.error { color: var(--error); }
+  [hidden] { display: none !important; }
+  .result { display: grid; gap: 1.25rem; margin-top: .75rem; }
+  .result > * {
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1.4rem;
+  }
+  .answer { background: var(--bg); }
+  .answer .message { font-size: 1.25rem; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
+  .answer ul { margin: .9rem 0; padding-inline-start: 1.25rem; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: .3rem 1rem; margin: 0; }
+  dt { color: var(--muted); }
+  dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .raw { background: #10283b; color: #e6eff5; }
+  pre {
+    margin: .75rem 0 0;
+    direction: ltr;
+    text-align: left;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: .92rem/1.65 var(--mono);
+  }
+
+  footer { padding-block: 1.75rem; color: var(--muted); border-top: 1px solid var(--line); }
+
+  @media (min-width: 48rem) {
+    .about { grid-template-columns: 1fr 2fr; }
+    .cards { grid-template-columns: repeat(3, 1fr); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+    form button { justify-self: start; }
+    .result { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 47.99rem) { .row { display: grid; gap: 1.1rem; } }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    button[aria-busy="true"]::before { animation-duration: 3s; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="wrap" aria-label="ניווט ראשי">
+    <a href="#about">קצת עליי</a>
+    <a href="#projects">פרויקטים</a>
+    <a href="#cloud">השרת בענן</a>
+  </nav>
+  <div class="sky"><div class="wrap"><h1>אופק</h1></div></div>
+  <div class="sea"><div class="wrap">
+    <p>בונה דברים לרשת בעזרת בינה מלאכותית, מהדף שבדפדפן ועד השרת בענן.</p>
+  </div></div>
+</header>
+
+<main>
+  <section id="about">
+    <div class="wrap about">
+      <h2>קצת עליי</h2>
+      <div>
+        <p>היי, אני אופק. במסגרת הקורס "בינה מלאכותית יוצרת" אני בונה פרויקטים קטנים כדי להבין איך כל החלקים מתחברים: ממשק, שרת, ענן ומודלי שפה.</p>
+        <p>האתר הזה הוא אחד מהם. הדף מתארח ב-Cloudflare Pages, ומדבר עם שרת נפרד שרץ ב-Cloudflare Workers.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects" style="padding-top:0">
+    <div class="wrap">
+      <h2>פרויקטים ותחומי עניין</h2>
+      <div class="cards">
+        <article class="card">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4z"/><path d="M8 9h8M8 12h5"/></svg>
+          <h3>בינה מלאכותית יוצרת</h3>
+          <p>ניסוי עם הנחיות, מודלי שפה וכלים שעוזרים להפוך רעיון למוצר עובד.</p>
+        </article>
+        <article class="card">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9.5a4.25 4.25 0 0 1-.5 8.5z"/></svg>
+          <h3>שרת קטן בענן</h3>
+          <p>Worker שמקבל בקשה מהאתר ומחזיר תשובה ב-JSON. אפשר לנסות אותו כאן למטה.</p>
+        </article>
+        <article class="card">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v11H3zM9 20h6M12 16v4"/></svg>
+          <h3>מהמחשב שלי לעולם</h3>
+          <p>דף שרץ על המחשב האישי ונפתח מכל מקום דרך Cloudflare Tunnel.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="cloud" class="cloud">
+    <div class="wrap">
+      <h2>דברו עם השרת בענן</h2>
+      <p class="intro">לחיצה על הכפתור שולחת בקשה אמיתית ל-Cloudflare Worker ומציגה את מה שחזר.</p>
+
+      <form id="form" novalidate>
+        <div class="field">
+          <label for="url">כתובת ה-Worker</label>
+          <input id="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://my-worker.my-name.workers.dev" aria-describedby="url-hint">
+          <p id="url-hint" class="hint">עדיין לא הוגדרה כתובת קבועה. אפשר להדביק כאן כתובת לבדיקה, או לעדכן את <code dir="ltr">WORKER_URL</code> בקוד הדף.</p>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="name">שם (לא חובה)</label>
+            <input id="name" type="text" maxlength="40" autocomplete="given-name">
+          </div>
+          <div class="field">
+            <label for="topic">נושא</label>
+            <select id="topic">
+              <option value="ai">בינה מלאכותית</option>
+              <option value="cloud">מחשוב ענן</option>
+              <option value="web">פיתוח Full Stack</option>
+              <option value="">ללא נושא</option>
+            </select>
+          </div>
+        </div>
+        <button id="send" type="submit">שאל את השרת בענן</button>
+      </form>
+
+      <p id="status" role="status"></p>
+
+      <div id="result" class="result" hidden>
+        <div class="answer">
+          <p id="message" class="message" dir="auto"></p>
+          <ul id="details"></ul>
+          <dl>
+            <dt>קורס</dt><dd><bdi id="course"></bdi></dd>
+            <dt>שרת</dt><dd><bdi id="server"></bdi></dd>
+            <dt>זמן השרת</dt><dd><bdi id="time"></bdi></dd>
+          </dl>
+        </div>
+        <div class="raw">
+          <h3>JSON גולמי</h3>
+          <pre id="raw" tabindex="0"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">אופק, קורס בינה מלאכותית יוצרת, שיעור L10</div></footer>
+
+<script>
+  // Address of the deployed Cloudflare Worker (source: worker/worker.js).
+  const WORKER_URL = "https://ofek-l10-worker.ofek-billy.workers.dev";
+
+  const TIMEOUT_MS = 10000;
+  const $ = (id) => document.getElementById(id);
+  const isPlaceholder = (url) => /your-worker/i.test(url);
+
+  if (!isPlaceholder(WORKER_URL)) {
+    $("url").value = WORKER_URL;
+    $("url-hint").hidden = true;
+  }
+
+  function setStatus(text, isError = false) {
+    $("status").textContent = text;
+    $("status").classList.toggle("error", isError);
+  }
+
+  function setLoading(loading) {
+    $("send").disabled = loading;
+    $("send").setAttribute("aria-busy", String(loading));
+    $("send").textContent = loading ? "ממתין לתשובה..." : "שאל את השרת בענן";
+  }
+
+  function buildUrl() {
+    const raw = $("url").value.trim() || WORKER_URL;
+    if (isPlaceholder(raw)) {
+      throw new Error("עדיין לא הוגדרה כתובת Worker. הדביקו את הכתובת שקיבלתם אחרי הפריסה.");
+    }
+    let url;
+    try {
+      url = new URL(raw);
+    } catch {
+      url = null;
+    }
+    if (!url || !/^https?:$/.test(url.protocol)) {
+      throw new Error("הכתובת לא תקינה. היא צריכה להתחיל ב-https://");
+    }
+    const name = $("name").value.trim();
+    const topic = $("topic").value;
+    if (name) url.searchParams.set("name", name);
+    if (topic) url.searchParams.set("topic", topic);
+    return url;
+  }
+
+  async function callWorker(url) {
+    let response, text;
+    try {
+      response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+      text = await response.text();
+    } catch (error) {
+      throw new Error(error.name === "TimeoutError"
+        ? "השרת לא ענה תוך 10 שניות. נסו שוב."
+        : "לא הצלחנו להגיע לשרת. בדקו את הכתובת, את החיבור לאינטרנט ואת הגדרות ה-CORS.");
+    }
+    if (!response.ok) {
+      throw new Error(`השרת החזיר שגיאה (קוד ${response.status}).`);
+    }
+    let data = null;
+    try { data = JSON.parse(text); } catch {}
+    if (!data || typeof data !== "object") {
+      throw new Error("השרת ענה, אבל התשובה אינה JSON תקין. ודאו שזו כתובת ה-Worker.");
+    }
+    return data;
+  }
+
+  // textContent only: the response is never inserted as HTML.
+  function render(data) {
+    const date = new Date(data.timestamp);
+    $("message").textContent = data.message ?? "התקבלה תשובה ללא הודעה";
+    $("course").textContent = data.course ?? "לא צוין";
+    $("server").textContent = data.server ?? "לא צוין";
+    $("time").textContent = Number.isNaN(date.getTime()) ? "לא צוין" : date.toLocaleString("he-IL");
+    $("details").replaceChildren(...(Array.isArray(data.details) ? data.details : []).map((item) => {
+      const li = document.createElement("li");
+      li.textContent = String(item);
+      return li;
+    }));
+    $("raw").textContent = JSON.stringify(data, null, 2);
+    $("result").hidden = false;
+  }
+
+  $("form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    $("result").hidden = true;
+    setLoading(true);
+    setStatus("שולח בקשה לענן...");
+    try {
+      render(await callWorker(buildUrl()));
+      setStatus("התקבלה תשובה מהשרת");
+    } catch (error) {
+      setStatus(error.message, true);
+    } finally {
+      setLoading(false);
+    }
+  });
+</script>
+</body>
+</html>

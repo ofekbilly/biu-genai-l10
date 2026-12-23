@@ -1,0 +1,18 @@
+# Executables
+cloudflared.exe
+*.exe
+
+# Secrets
+.env
+.env.*
+*secret*
+*token*
+*.pem
+*.key
+
+# Dependencies and tooling
+node_modules/
+.wrangler/
+
+# OS files
+.DS_Store

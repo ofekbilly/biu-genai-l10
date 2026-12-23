@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שרת מקומי | Cloudflare Tunnel</title>
+<link rel="icon" href="data:,">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 1.25rem;
+    background: #ffb35c;
+    color: #142b3d;
+    font: 1.1rem/1.6 "Segoe UI", "Arial Hebrew", system-ui, Arial, sans-serif;
+  }
+  main {
+    width: min(100%, 46rem);
+    background: #fff;
+    border-radius: 18px;
+    padding: clamp(1.5rem, 6vw, 3.25rem);
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .45rem 1.1rem;
+    border-radius: 99px;
+    background: #173b57;
+    color: #fff;
+    font-weight: 700;
+  }
+  .badge::before {
+    content: "";
+    width: .7rem;
+    height: .7rem;
+    border-radius: 50%;
+    background: #5fe08f;
+  }
+  h1 { margin: 1.5rem 0 1rem; font-size: clamp(1.8rem, 6vw, 3rem); line-height: 1.25; text-wrap: balance; }
+  p { margin: 0; color: #4c6271; }
+  dl { margin: 2rem 0 0; border-top: 1px solid #d3dde4; }
+  dl div { display: flex; flex-wrap: wrap; gap: .1rem 1rem; padding: .8rem 0; border-bottom: 1px solid #d3dde4; }
+  dt { flex: 0 0 8.5rem; color: #4c6271; }
+  dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; min-width: 0; }
+</style>
+</head>
+<body>
+<main>
+  <span class="badge">שרת מקומי</span>
+  <h1>דף זה רץ מקומית מהמחשב שלי דרך Cloudflare Tunnel</h1>
+  <p>הקובץ נמצא על המחשב של אופק ומוגש משרת Python מקומי. הוא לא הועלה לשום שרת אחסון.</p>
+  <dl>
+    <div><dt>כתובת נוכחית</dt><dd><bdi id="host"></bdi></dd></div>
+    <div><dt>אופן הגישה</dt><dd id="via"></dd></div>
+    <div><dt>השעה עכשיו</dt><dd><bdi id="time"></bdi></dd></div>
+  </dl>
+</main>
+<script>
+  const host = location.hostname;
+  document.getElementById("host").textContent = location.host || "קובץ מקומי";
+  document.getElementById("via").textContent =
+    host.endsWith(".trycloudflare.com") ? "דרך Cloudflare Tunnel, מהאינטרנט" :
+    ["localhost", "127.0.0.1"].includes(host) ? "ישירות מהמחשב, עדיין בלי Tunnel" :
+    "כתובת אחרת";
+  const tick = () => {
+    document.getElementById("time").textContent = new Date().toLocaleString("he-IL");
+  };
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>
